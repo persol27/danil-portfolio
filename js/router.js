@@ -193,8 +193,29 @@ function scrollToTarget(url) {
 
 // --- Сам переход ------------------------------------------------------------
 
+// Содержимое страницы гасим и поднимаем вручную: один и тот же механизм во всех
+// браузерах, без зависимости от поддержки View Transitions. Анимация видна всегда,
+// поэтому переход ощущается плавным, а не мгновенной подменой кадра.
+const OUT = [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px)" }];
+const IN = [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }];
+let fadeOut = null;
+
+function animateMain(el, frames, opts) {
+  if (!el || !el.animate || reduceMQ.matches) return Promise.resolve();
+  const anim = el.animate(frames, opts);
+  return anim.finished.catch(noop);
+}
+
 async function go(url, { push = true, y = 0 } = {}) {
   const my = ++token;
+  // старое содержимое гаснет сразу по клику, пока грузится новое
+  if (fadeOut) { fadeOut.cancel(); fadeOut = null; }
+  const outEl = document.querySelector("main");
+  const out = outEl && outEl.animate
+    ? (fadeOut = outEl.animate(OUT, { duration: 170, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" }))
+    : null;
+  const outDone = out ? out.finished.catch(noop) : Promise.resolve();
+
   let doc;
   try {
     doc = await load(url);
@@ -231,20 +252,11 @@ async function go(url, { push = true, y = 0 } = {}) {
     if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
   };
 
-  if (push && document.startViewTransition && !reduceMQ.matches) {
-    await document.startViewTransition(commit);
-  } else {
-    await commit();
-    // без View Transitions (или при «назад») содержимое мягко проявляется,
-    // чтобы смена страницы не была мгновенной вспышкой
-    const main = document.querySelector("main");
-    if (main && main.animate && !reduceMQ.matches) {
-      main.animate(
-        [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-        { duration: 220, easing: "cubic-bezier(.22, .61, .36, 1)" }
-      );
-    }
-  }
+  await outDone;
+  fadeOut = null;
+  await commit();
+  const fresh = document.querySelector("main");
+  animateMain(fresh, IN, { duration: 380, easing: "cubic-bezier(.22, .61, .36, 1)" });
 }
 
 // --- Перехват ссылок --------------------------------------------------------
