@@ -42,7 +42,7 @@ function load(url) {
 // Подготовка первого экрана: декодируем обложку и прогреваем стили нужной страницы,
 // чтобы в снимок перехода и в первую отрисовку не попала пустота.
 function warm(doc, url) {
-  const jobs = [];
+  const jobs = [pageModuleFor(url)];
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) {
     jobs.push(fetch(abs(l.getAttribute("href"), url), { credentials: "same-origin" }).catch(noop));
   }
@@ -53,9 +53,9 @@ function warm(doc, url) {
     pre.src = new URL(src, url).href;
     if (pre.decode) jobs.push(pre.decode().catch(noop));
   }
-  // ждём прогрева не дольше 400 мс; таймер снимаем, если всё успело
+  // ждём прогрева не дольше 120 мс: дольше — это уже заметная пауза между кликом и анимацией
   return new Promise((resolve) => {
-    const t = setTimeout(resolve, 400);
+    const t = setTimeout(resolve, 120);
     Promise.all(jobs).then(() => { clearTimeout(t); resolve(); }, () => { clearTimeout(t); resolve(); });
   });
 }
@@ -158,13 +158,26 @@ function applyDocument(doc, url) {
 // --- Инициализация страницы -------------------------------------------------
 
 function initPage() {
+  return pageModule().then((init) => init() || noop);
+}
+
+// Модуль страницы (js/home.js или js/case-page.js) греем заранее: иначе после подмены
+// DOM он догружается и содержимое «доезжает» уже во время перехода.
+function pageModule() {
   const isCase = Boolean(document.body.dataset.slug);
   const key = isCase ? "case" : "home";
-  const ready = pageInits[key]
-    ? Promise.resolve(pageInits[key])
-    : import(new URL(isCase ? "./case-page.js" : "./home.js", import.meta.url).href)
-        .then((m) => (pageInits[key] = isCase ? m.initCase : m.initHome));
-  return ready.then((init) => init() || noop);
+  if (pageInits[key]) return Promise.resolve(pageInits[key]);
+  return import(new URL(isCase ? "./case-page.js" : "./home.js", import.meta.url).href)
+    .then((m) => (pageInits[key] = isCase ? m.initCase : m.initHome));
+}
+
+// тот же выбор страницы, но для ещё не подменённого документа
+function pageModuleFor(url) {
+  const isCase = /\/projects\/[^/]+\/?$/.test(new URL(url).pathname);
+  const key = isCase ? "case" : "home";
+  if (pageInits[key]) return Promise.resolve();
+  return import(new URL(isCase ? "./case-page.js" : "./home.js", import.meta.url).href)
+    .then((m) => { pageInits[key] = isCase ? m.initCase : m.initHome; });
 }
 
 // --- Прокрутка --------------------------------------------------------------

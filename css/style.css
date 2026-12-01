@@ -322,19 +322,17 @@ main:focus { outline: none; }
 
 /* View Transitions: обложка карточки перетекает в обложку кейса.
    Cross-document — запасной путь без клиентского роутера; обычный режим — js/router.js.
-   Сам переход — «шторка» как у segerman.dev: старая страница уходит вверх с лёгким
-   изгибом, новая наплывает снизу. При reduced motion всё выключено. */
+   Сам переход — «шторка»: старая страница стоит на месте, новая наплывает снизу
+   плотным слоем, поэтому нет двойного полупрозрачного призрака и мутного кадра.
+   При reduced motion всё выключено. */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
-@keyframes vt-out {
-  to { opacity: 0; transform: translateY(-6%) scale(.985); }
-}
 @keyframes vt-in {
-  from { opacity: 0; transform: translateY(7%); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(100%); }
+  to { transform: none; }
 }
-::view-transition-old(root) { animation: vt-out .34s cubic-bezier(.55, 0, .85, .36) both; }
-::view-transition-new(root) { animation: vt-in .46s cubic-bezier(.16, 1, .3, 1) .06s both; }
-::view-transition-group(nav) { animation-duration: .46s; }
-::view-transition-group(*) { animation-duration: .5s; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.22, .61, .36, 1) both; }
+::view-transition-group(root) { animation-duration: .42s; }
+::view-transition-group(nav) { animation-duration: .42s; }

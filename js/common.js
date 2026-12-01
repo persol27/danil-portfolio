@@ -65,5 +65,11 @@ export function reveal() {
       if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
     }), { rootMargin: "0px 0px -8% 0px" });
   }
-  document.querySelectorAll(".reveal:not(.in)").forEach((i) => revealIO.observe(i));
+  const vh = window.innerHeight || 800;
+  document.querySelectorAll(".reveal:not(.in)").forEach((i) => {
+    // то, что уже на первом экране, показываем сразу: иначе новый кадр при переходе
+    // снимается пустым и содержимое «проявляется» уже после анимации
+    if (i.getBoundingClientRect().top < vh) { i.classList.add("in"); return; }
+    revealIO.observe(i);
+  });
 }
