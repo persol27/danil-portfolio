@@ -207,9 +207,15 @@ async function go(url, { push = true, y = 0 } = {}) {
     if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
   };
 
+  // капля летит только при переходе вперёд, не при «назад» и не при reduced motion
   if (push && document.startViewTransition && !reduceMQ.matches) {
+    const blob = document.createElement("div");
+    blob.className = "vt-blob";
+    blob.setAttribute("aria-hidden", "true");
+    document.body.append(blob);
     const t = document.startViewTransition(commit);
-    t.finished.catch(noop);
+    const done = () => { blob.remove(); };
+    t.finished.then(done, done);
   } else {
     await commit();
   }
