@@ -121,10 +121,10 @@ const ROT = new Float32Array(9);   // один buffer на всю сцену: в
 function mat3FromAngles(ax, ay) {
   // Объект→мир: Rx(ax)·Ry(ay). Шейдеру нужен мир→объект, то есть транспонированная матрица.
   const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
-  // транспонированная Rx·Ry, разложенная сразу в column-major — в том виде, что ждёт uniformMatrix3fv
-  ROT[0] = cy;        ROT[1] = sx * sy;   ROT[2] = -cx * sy;
-  ROT[3] = 0;         ROT[4] = cx;        ROT[5] = sx;
-  ROT[6] = sy;        ROT[7] = -sx * cy;  ROT[8] = cx * cy;
+  // R = Rx·Ry по строкам, разложенная в том порядке, который ждёт uniformMatrix3fv
+  ROT[0] = cy;        ROT[1] = 0;         ROT[2] = sy;
+  ROT[3] = sx * sy;   ROT[4] = cx;        ROT[5] = -sx * cy;
+  ROT[6] = -cx * sy;  ROT[7] = sx;        ROT[8] = cx * cy;
   return ROT;
 }
 
