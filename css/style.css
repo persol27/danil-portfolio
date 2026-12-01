@@ -222,15 +222,10 @@ main:focus { outline: none; }
 .card__title { font-weight: 300; font-size: var(--fs-h2); line-height: 1; letter-spacing: -.035em; }
 .card__cap { grid-column: 1; color: var(--ink-2); max-width: 40rem; font-size: var(--fs-body); }
 .card__go { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 12px; font-size: var(--fs-small); align-self: center; }
-.card__go i {
-  display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--ink); border-radius: 50%;
-  font-style: normal; transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
-}
-.card__go svg { display: block; transition: transform .3s var(--ease); }
-.card:hover .card__go i,
-.card:focus-visible .card__go i { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card__go i { display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+.card__go svg { display: block; width: 22px; height: 22px; transition: transform .3s var(--ease), color .3s var(--ease); }
 .card:hover .card__go svg,
-.card:focus-visible .card__go svg { transform: rotate(-45deg); }
+.card:focus-visible .card__go svg { transform: translate(3px, -3px) rotate(-45deg); color: var(--accent); }
 .card:focus-visible { outline-offset: 10px; }
 .card--soon { opacity: .92; }
 
@@ -311,7 +306,7 @@ main:focus { outline: none; }
   .skills { grid-template-columns: 1fr; }
   .card__foot { grid-template-columns: 1fr; }
   .card__go { grid-column: 1; grid-row: auto; }
-  .card__go i { width: 46px; height: 46px; }
+  .card__go svg { width: 20px; height: 20px; }
   .meta { grid-template-columns: 1fr 1fr; }
   .also__grid { grid-template-columns: 1fr; }
   .also a:last-child { text-align: left; }
