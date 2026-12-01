@@ -19,7 +19,7 @@ export const PROJECTS = [
     platform: "iOS, Android",
     cover: "assets/projects/praybible/cover.webp",   // обложка карточки, 16:9
     coverW: 3000, coverH: 1691,
-    coverSet: "assets/projects/praybible/cover-900.webp 900w, assets/projects/praybible/cover-1400.webp 1400w, assets/projects/praybible/cover.webp 3000w",
+    coverSet: "assets/projects/praybible/cover-900.webp 900w, assets/projects/praybible/cover-1400.webp 1400w, assets/projects/praybible/cover-2000.webp 2000w, assets/projects/praybible/cover.webp 3000w",
     coverM: "assets/projects/praybible/cover-m.webp",   // вертикальная версия для телефонов (4:5)
     coverMW: 1440, coverMH: 1800,
     coverMSet: "assets/projects/praybible/cover-m-780.webp 780w, assets/projects/praybible/cover-m.webp 1440w",
@@ -38,7 +38,7 @@ export const PROJECTS = [
     platform: "Telegram Mini App",
     cover: "assets/projects/barberbook/cover.webp",   // обложка карточки, 16:9
     coverW: 3000, coverH: 1691,
-    coverSet: "assets/projects/barberbook/cover-900.webp 900w, assets/projects/barberbook/cover-1400.webp 1400w, assets/projects/barberbook/cover.webp 3000w",
+    coverSet: "assets/projects/barberbook/cover-900.webp 900w, assets/projects/barberbook/cover-1400.webp 1400w, assets/projects/barberbook/cover-2000.webp 2000w, assets/projects/barberbook/cover.webp 3000w",
     coverM: "assets/projects/barberbook/cover-m.webp",
     coverMW: 1440, coverMH: 1800,
     coverMSet: "assets/projects/barberbook/cover-m-780.webp 780w, assets/projects/barberbook/cover-m.webp 1440w",
