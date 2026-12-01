@@ -134,7 +134,7 @@ main:focus { outline: none; }
   /* шапка не мигает при переходе между страницами — у неё своя группа View Transition */
   view-transition-name: nav;
 }
-.nav.is-scrolled { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-color: var(--line); }
+.nav.is-scrolled { background: color-mix(in srgb, var(--bg) 96%, transparent); border-color: var(--line); }
 .nav__in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
 .nav__logo { font-weight: 600; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
 .nav__links { display: flex; gap: clamp(12px, 3vw, 32px); align-items: center; font-size: var(--fs-small); }

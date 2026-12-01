@@ -45,6 +45,9 @@
 .case p, .case li { text-wrap: pretty; }
 .case h1, .case h2, .case h3, .case h4 { text-wrap: balance; }
 .blk { min-width: 0; }
+/* Длинные страницы кейсов: блоки далеко за экраном не раскладываем, пока скролл до них не дошёл.
+   Джорни исключён — ему нужны реальные позиции эмодзи сразу после вставки. */
+.blk:not(.blk--journey) { content-visibility: auto; contain-intrinsic-size: auto 520px; }
 
 /* ---------- Базовые мелкие элементы ---------- */
 .case { --chip-gap: 12px; }   /* отступ чип → текст везде */
