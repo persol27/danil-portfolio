@@ -11,13 +11,15 @@ const FILE_EXT = /\.(pdf|zip|rar|7z|png|jpe?g|webp|avif|gif|svg|mp4|webm|mp3|js|
 let cleanup = noop;          // снятие слушателей текущей страницы
 let token = 0;               // номер текущего перехода, старые ответы отбрасываем
 const cache = new Map();     // url → разобранный документ
+const inflight = new Map();  // url → промис загрузки: префетч и клик не дублируют запрос
 const pageInits = {};        // "home" | "case" → функция инициализации
 
 // --- Загрузка и разбор ------------------------------------------------------
 
 function load(url) {
   if (cache.has(url)) return Promise.resolve(cache.get(url));
-  return fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } })
+  if (inflight.has(url)) return inflight.get(url);
+  const job = fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } })
     .then((r) => {
       if (!r.ok) throw new Error(r.status + " " + url);
       const type = r.headers.get("content-type") || "";
@@ -26,10 +28,15 @@ function load(url) {
     })
     .then((html) => {
       const doc = new DOMParser().parseFromString(html, "text/html");
-      if (cache.size > 6) cache.clear();   // держим немного разобранных страниц, иначе пухнет память
+      // держим немного разобранных страниц, иначе пухнет память; выбрасываем самую старую,
+      // а не весь кэш — иначе «назад» на главную каждый раз качает её заново
+      if (cache.size >= 6) cache.delete(cache.keys().next().value);
       cache.set(url, doc);
       return doc;
-    });
+    })
+    .finally(() => inflight.delete(url));
+  inflight.set(url, job);
+  return job;
 }
 
 // Подготовка первого экрана: декодируем обложку и прогреваем стили нужной страницы,
@@ -46,7 +53,11 @@ function warm(doc, url) {
     pre.src = new URL(src, url).href;
     if (pre.decode) jobs.push(pre.decode().catch(noop));
   }
-  return Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 400))]);
+  // ждём прогрева не дольше 400 мс; таймер снимаем, если всё успело
+  return new Promise((resolve) => {
+    const t = setTimeout(resolve, 400);
+    Promise.all(jobs).then(() => { clearTimeout(t); resolve(); }, () => { clearTimeout(t); resolve(); });
+  });
 }
 
 // --- Подмена документа ------------------------------------------------------

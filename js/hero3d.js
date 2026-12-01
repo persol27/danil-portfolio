@@ -117,17 +117,15 @@ void main(){
 }
 `;
 
+const ROT = new Float32Array(9);   // один buffer на всю сцену: в кадре не мусорим аллокациями
 function mat3FromAngles(ax, ay) {
   // Объект→мир: Rx(ax)·Ry(ay). Шейдеру нужен мир→объект, то есть транспонированная матрица.
   const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
-  // R = Rx * Ry (строки)
-  const R = [
-    [cy, 0, sy],
-    [sx * sy, cx, -sx * cy],
-    [-cx * sy, sx, cx * cy],
-  ];
-  // транспонирование; uniformMatrix3fv ждёт column-major, а транспонированная R в column-major = R по строкам
-  return new Float32Array([R[0][0], R[0][1], R[0][2], R[1][0], R[1][1], R[1][2], R[2][0], R[2][1], R[2][2]]);
+  // транспонированная Rx·Ry, разложенная сразу в column-major — в том виде, что ждёт uniformMatrix3fv
+  ROT[0] = cy;        ROT[1] = sx * sy;   ROT[2] = -cx * sy;
+  ROT[3] = 0;         ROT[4] = cx;        ROT[5] = sx;
+  ROT[6] = sy;        ROT[7] = -sx * cy;  ROT[8] = cx * cy;
+  return ROT;
 }
 
 export function initHero3D(hero, canvas) {

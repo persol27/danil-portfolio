@@ -4,11 +4,10 @@ import { glueDom } from "./typo.js";
 // Вызывается и при обычной загрузке, и при клиентском переходе (js/router.js).
 import { PROJECTS } from "../data/projects.js";
 import { esc, renderNav, renderFooter, reveal } from "./common.js";
-import { renderCover, renderSection, setBase, initJourneys, initVideos } from "./case-blocks.js";
+import { initJourneys, initVideos } from "./case-media.js";
 import { initLightbox } from "./lightbox.js";
 
 const BASE = "../../";
-setBase(BASE);
 
 export async function initCase() {
   renderNav(BASE);
@@ -31,17 +30,22 @@ export async function initCase() {
     </div>
   </nav>`;
 
-  if (main.dataset.prerendered === "true") {
-    // HTML уже собран build.mjs — цепляем только поведение
-  } else {
-    await build();
-  }
+  const prerendered = main.dataset.prerendered === "true";
+  if (!prerendered) await build();
   markHero();
   const stopJourneys = initJourneys();
   const stopVideos = initVideos();
   initLightbox();
   reveal();
-  glueDom();
+  // На собранных build.mjs страницах типографика уже расставлена сборкой —
+  // повторный обход всего DOM был бы чистой работой впустую, склеиваем только шапку и подвал.
+  if (prerendered) {
+    const head = document.querySelector("header"), foot = document.querySelector("footer");
+    if (head) glueDom(head);
+    if (foot) glueDom(foot);
+  } else {
+    glueDom();
+  }
 
   return () => {
     stopJourneys();
@@ -55,13 +59,18 @@ export async function initCase() {
     document.title = `${p.title} — Данил Сафин`;
     if (p.hasCase) {
       try {
-        const data = (await import(`../data/cases/${slug}.js`)).default;
+        const [{ renderCover, renderSection, setBase }, data] = await Promise.all([
+          import("./case-blocks.js"),
+          import(`../data/cases/${slug}.js`),
+        ]);
+        setBase(BASE);
         main.innerHTML = `<div class="case"><div class="wrap">
-        ${renderCover(data.cover)}
-        ${data.sections.map(renderSection).join("")}
+        ${renderCover(data.default.cover)}
+        ${data.default.sections.map(renderSection).join("")}
       </div></div>${also}`;
-        if (data.compact) main.querySelector(".case").classList.add("case--compact");
-        if (data.theme) { const el = main.querySelector(".case"); for (const [k, v] of Object.entries(data.theme)) el.style.setProperty("--" + k, v); }
+        const d = data.default;
+        if (d.compact) main.querySelector(".case").classList.add("case--compact");
+        if (d.theme) { const el = main.querySelector(".case"); for (const [k, v] of Object.entries(d.theme)) el.style.setProperty("--" + k, v); }
         return;
       } catch (e) { console.error("Не удалось загрузить кейс:", e); }
     }

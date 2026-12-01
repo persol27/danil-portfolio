@@ -25,6 +25,7 @@ export function footerHTML() {
 }
 
 let navScroll = null;
+let navOn = null;
 
 export function renderNav(base = "") {
   const el = document.getElementById("nav");
@@ -32,9 +33,17 @@ export function renderNav(base = "") {
   el.innerHTML = navHTML(base);
   // при клиентских переходах шапка перерисовывается — слушатель заводим один раз
   if (!navScroll) {
-    navScroll = () => el.classList.toggle("is-scrolled", window.scrollY > 8);
+    // класс меняем только когда состояние реально изменилось: иначе на каждом
+    // событии скролла пересчитываются стили и слой backdrop-filter
+    navScroll = () => {
+      const on = window.scrollY > 8;
+      if (on === navOn) return;
+      navOn = on;
+      document.getElementById("nav")?.classList.toggle("is-scrolled", on);
+    };
     window.addEventListener("scroll", navScroll, { passive: true });
   }
+  navOn = null;
   navScroll();
 }
 

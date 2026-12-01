@@ -27,7 +27,7 @@ export function initHome() {
         <h3 class="card__title">${esc(p.title)}</h3>
       </div>
       <p class="card__cap">${esc(p.caption)}</p>
-      <span class="card__go">${soon ? "Страница проекта" : "Открыть кейс"}<i aria-hidden="true">→</i></span>
+      <span class="card__go">${soon ? "Страница проекта" : "Открыть кейс"}<i aria-hidden="true"><svg class="card__arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></span>
     </div>
   </a>`;
   }).join("");

@@ -19,7 +19,7 @@
   font-weight: 300 600;
   font-display: swap;
   src: url("../assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -116,7 +116,7 @@ ul { list-style: none; }
   background: transparent;
   text-decoration: none;
   cursor: pointer;
-  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s;
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s;
 }
 .btn:hover { background: var(--ink); color: var(--bg); }
 .btn:active { transform: translateY(1px); }
@@ -129,7 +129,7 @@ ul { list-style: none; }
 main:focus { outline: none; }
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
-  transition: background .3s, border-color .3s;
+  transition: background-color .3s, border-color .3s;
   border-bottom: 1px solid transparent;
   /* шапка не мигает при переходе между страницами — у неё своя группа View Transition */
   view-transition-name: nav;
@@ -139,7 +139,7 @@ main:focus { outline: none; }
 .nav__logo { font-weight: 600; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
 .nav__links { display: flex; gap: clamp(12px, 3vw, 32px); align-items: center; font-size: var(--fs-small); }
 .nav__links a { text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 24px; }
-.nav__cta { border: 1px solid var(--ink); border-radius: 999px; padding: var(--sp-2) var(--sp-4); transition: background .25s, color .25s; }
+.nav__cta { border: 1px solid var(--ink); border-radius: 999px; padding: var(--sp-2) var(--sp-4); transition: background-color .25s, color .25s; }
 .nav__cta:hover { background: var(--ink); color: var(--bg); }
 
 /* ---------- Hero ---------- */
@@ -224,9 +224,13 @@ main:focus { outline: none; }
 .card__go { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 12px; font-size: var(--fs-small); align-self: center; }
 .card__go i {
   display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--ink); border-radius: 50%;
-  font-style: normal; transition: background .3s var(--ease), color .3s, transform .3s var(--ease);
+  font-style: normal; transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
 }
-.card:hover .card__go i { background: var(--accent); border-color: var(--accent); color: #fff; transform: rotate(-45deg); }
+.card__go svg { display: block; transition: transform .3s var(--ease); }
+.card:hover .card__go i,
+.card:focus-visible .card__go i { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card:hover .card__go svg,
+.card:focus-visible .card__go svg { transform: rotate(-45deg); }
 .card:focus-visible { outline-offset: 10px; }
 .card--soon { opacity: .92; }
 
