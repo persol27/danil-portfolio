@@ -3,26 +3,191 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BarberBook — кейс Данила Сафина</title>
-  <meta name="description" content="Дизайн-концепт Telegram Mini App для онлайн-записи в барбершопы: архитектура, сценарий записи и интерфейс MVP.">
-  <meta property="og:title" content="BarberBook — кейс Данила Сафина">
-  <meta property="og:description" content="Дизайн-концепт Telegram Mini App для онлайн-записи в барбершопы: архитектура, сценарий записи и интерфейс MVP.">
+  <title>BarberBook — Данил Сафин</title>
+  <meta name="description" content="Сервис онлайн-записи в барбершопы внутри Telegram">
+  <meta property="og:title" content="BarberBook — Данил Сафин">
+  <meta property="og:description" content="Сервис онлайн-записи в барбершопы внутри Telegram">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="https://frvsv.github.io/portfolio/assets/projects/barberbook/cover.webp">
+  <meta property="og:image" content="https://frvsv.github.io/portfolio/assets/projects/barberbook/img/phone-boroda.webp">
   <meta property="og:url" content="https://frvsv.github.io/portfolio/projects/barberbook/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#fafaf8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+  <link rel="canonical" href="https://frvsv.github.io/portfolio/projects/barberbook/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="../../assets/projects/barberbook/img/phone-boroda.webp" fetchpriority="high">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/case.css">
 </head>
-<body data-slug="barberbook">
-  <header class="nav" id="nav"></header>
-  <main id="main"></main>
-  <footer id="footer"></footer>
-  <noscript><p style="padding:24px">Для отображения кейса включите JavaScript.</p></noscript>
+<body id="top" data-slug="barberbook">
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="nav" id="nav">
+    <div class="wrap nav__in">
+      <a class="nav__logo" href="../../" aria-label="Данил Сафин — на главную">Данил Сафин</a>
+      <nav class="nav__links" aria-label="Основная навигация">
+        <a class="link" href="../../#about">Обо мне</a>
+        <a class="link" href="../../#projects">Проекты</a>
+        <a class="nav__cta" href="../../#contact">Связаться</a>
+      </nav>
+    </div></header>
+  <main id="main" data-prerendered="true"><div class="case case--compact" style="--tint-sun:#f8dcc1;--tint-mint:#d3e8da;--tint-sky:#c6dcf5;--tint-ice:#e8eef6;--ba:#2c2623"><div class="wrap">
+<header class="cover">
+    <div class="cover__text">
+      <h1 class="cover__title">BarberBook</h1>
+      <p class="cover__tag">Сервис онлайн-записи в барбершопы внутри Telegram</p>
+      <dl class="tiles"><div class="tile"><dt>Моя роль</dt><dd>Product &amp; UX/UI Designer</dd></div><div class="tile"><dt>Формат</dt><dd>Дизайн-концепт, MVP</dd></div><div class="tile"><dt>Платформа</dt><dd>Telegram Mini App</dd></div><div class="tile"><dt>Статус</dt><dd>Концепт, не запущен</dd></div></dl>
+      <p class="bar cover__result">Проработал структуру сервиса, сценарий записи и интерфейс MVP.</p>
+    </div>
+    <div class="cover__media"><img class="cover__phone" src="../../assets/projects/barberbook/img/phone-boroda.webp" alt="Экран барбершопа BarberBook с блоком «Наши услуги» на двух смартфонах" width="1157" height="1500" loading="eager" fetchpriority="high"></div>
+  </header>
+<section class="cs" id="overview" aria-labelledby="overview-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">01</span><span class="label">Обзор</span></div>
+    <h2 class="cs__title" id="overview-t">Контекст <em>и задача</em></h2>
+    <p class="cs__lead">BarberBook — концепт сервиса записи для клиентов и барбершопов в формате Telegram Mini App.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--status"><aside class="status"><b>Концепт.</b> <span>Исследование кабинетное, интервью не проводились; метрики предложены, не измерены.</span></aside></div><div class="blk blk--cards"><div class="cards cards--plain cols-3"><article class="ccard"><div class="pp"><span class="chip chip--sun">Вызов</span><p>Сервисы онлайн-записи помогают управлять расписанием, но условия тарифов и дополнительные инструменты могут увеличивать расходы бизнеса. В концепте я искал способ упростить запись и дать барбершопу больше контроля над рабочими процессами.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Мои задачи</span><ul class="plist"><li>Анализ существующих решений</li><li>Сценарий и структура сервиса</li><li>Дизайн интерфейса Telegram Mini App</li></ul></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Цель концепта</span><ul class="plist"><li>Упростить путь клиента до записи</li><li>Дать барбершопу понятное управление расписанием и записями</li></ul></div></article></div></div><div class="blk blk--banner"><aside class="banner">
+    <div class="banner__text">
+      <h3 class="label banner__k">Позиционирование</h3>
+      <p class="banner__t">Запись — в Telegram, управление — у барбершопа</p>
+      <p class="banner__p">Клиент записывается без установки отдельного приложения, а бизнес управляет расписанием и данными в рамках сервиса.</p>
+    </div>
+    
+  </aside></div></div>
+  </section><section class="cs" id="research" aria-labelledby="research-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">02</span><span class="label">Анализ решений</span></div>
+    <h2 class="cs__title" id="research-t">Что показал <em>анализ решений</em></h2>
+    <p class="cs__lead">Я сравнил существующие сервисы записи, прежде всего DIKIDI и YCLIENTS, и выделил задачи, на которые отвечает концепт.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--cards"><div class="cards cards--plain cols-3"><article class="ccard"><div class="pp"><span class="chip chip--plain">Сравнение сервисов</span><p>Сравнил тарифы, бизнес-модели и дополнительные расходы.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Разбор интерфейсов</span><p>Разобрал основные шаги: выбор мастера, времени и подтверждение.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Сценарии записи</span><p>Проследил путь клиента и задачи барбера при работе с записью.</p></div></article></div></div><div class="blk blk--compare"><h3 class="cmp__title">Во что обходится запись: DIKIDI и YCLIENTS</h3><table class="cmp cmp--fixed"><colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup><thead><tr><td></td><th scope="col">DIKIDI</th><th scope="col">YCLIENTS</th></tr></thead><tbody><tr><th scope="row">Бесплатный старт</th><td data-label="DIKIDI">Базовый тариф бесплатный, без срока и без ограничения числа сотрудников</td><td data-label="YCLIENTS">Пробный период; постоянный бесплатный тариф в обзорах не указан</td></tr><tr><th scope="row">Платные тарифы</th><td data-label="DIKIDI">LITE, PRO и VIP добавляют аналитику, зарплаты и бонусные программы. Цены — в личном кабинете, в обзорах — от 450 ₽ в месяц</td><td data-label="YCLIENTS">Тарифы зависят от числа сотрудников; на трёх сотрудников — около 900–950 ₽ в месяц по данным обзоров</td></tr><tr><th scope="row">Уведомления</th><td data-label="DIKIDI">Push-уведомления входят в базовый тариф; Telegram, WhatsApp и SMS — дополнительные каналы</td><td data-label="YCLIENTS">SMS и WhatsApp сверх лимита оплачиваются отдельно</td></tr><tr><th scope="row">Допрасходы</th><td data-label="DIKIDI">Продвижение в каталоге — платные опции</td><td data-label="YCLIENTS">Касса, склад, программа лояльности и API — отдельные модули</td></tr></tbody></table></div><div class="blk blk--note"><p class="note">Источники: справка DIKIDI, открытые обзоры сервисов (Lakki CRM, crmindex.ru, softvybor.ru), октябрь 2026.</p></div><div class="blk blk--insights"><div class="ins-wrap ins--one"><div class="ins__row ins__head" aria-hidden="true">
+      <span></span>
+      <span>Вывод</span>
+      <span>На чём основан</span>
+      
+    </div><ol class="ins"><li class="ins__row">
+      <span class="ins__n">01</span>
+      <h3 class="ins__t">Расходы зависят от тарифа и допопций</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">На чём основан</h4><p>У обоих сервисов базовые функции отделены от платных тарифов, уведомлений и дополнительных модулей (см. таблицу).</p></div>
+      
+    </li><li class="ins__row">
+      <span class="ins__n">02</span>
+      <h3 class="ins__t">Данные клиентов должны быть под рукой у бизнеса</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">На чём основан</h4><p>Это продуктовая задача концепта: в нём предусмотрены профили, услуги и экспорт данных клиентов.</p></div>
+      
+    </li><li class="ins__row">
+      <span class="ins__n">03</span>
+      <h3 class="ins__t">Запись зависит от мастера и услуги</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">На чём основан</h4><p>Время визита привязано к конкретному мастеру и длительности услуги, как в офлайн-записи.</p></div>
+      
+    </li></ol></div></div></div>
+  </section><section class="cs" id="users" aria-labelledby="users-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">03</span><span class="label">Пользователи</span></div>
+    <h2 class="cs__title" id="users-t">Две стороны <em>одного сервиса</em></h2>
+    <p class="cs__lead">На основе сравнения сервисов и разбора сценариев я выделил две основные группы пользователей: клиентов, которым важно быстро записаться, и барбершопы, которым нужно управлять расписанием и записями.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--cards"><div class="cards cards--plain cols-2"><article class="ccard"><h3 class="ccard__h">Клиент</h3><div class="pp"><span class="chip chip--plain">Потребность</span><p>Быстро найти мастера и свободное время.</p></div><div class="pp"><span class="chip chip--sun">Барьер</span><p>Лишние действия при записи и недостаточно ясная информация об услуге.</p></div><div class="pp"><span class="chip chip--ice">Для интерфейса</span><p>Короткий путь, понятные цена и длительность, доступные слоты.</p></div></article><article class="ccard"><h3 class="ccard__h">Барбершоп и мастер</h3><div class="pp"><span class="chip chip--plain">Потребность</span><p>Управлять расписанием и записями.</p></div><div class="pp"><span class="chip chip--sun">Барьер</span><p>Расписание и данные клиентов требуют постоянного внимания.</p></div><div class="pp"><span class="chip chip--ice">Для интерфейса</span><p>Профили мастеров, услуги с длительностью, управление записями и экспорт данных клиентов.</p></div></article></div></div></div>
+  </section><section class="cs" id="principles" aria-labelledby="principles-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">04</span><span class="label">Принципы</span></div>
+    <h2 class="cs__title" id="principles-t">От выводов <em>к принципам</em></h2>
+    <p class="cs__lead">Как выводы анализа стали правилами для интерфейса.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--insights"><div class="ins-wrap"><div class="ins__row ins__head" aria-hidden="true">
+      <span></span>
+      <span>Принцип</span>
+      <span>Проблема</span>
+      <span>Решение в интерфейсе</span>
+    </div><ol class="ins"><li class="ins__row">
+      <span class="ins__n">01</span>
+      <h3 class="ins__t">Короткий путь записи</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">Проблема</h4><p>Запись не должна требовать лишних действий.</p></div>
+      <div class="ins__c"><h4 class="plabel sr-only">Решение в интерфейсе</h4><p>Пять шагов: барбершоп, мастер, услуга, время, подтверждение.</p></div>
+    </li><li class="ins__row">
+      <span class="ins__n">02</span>
+      <h3 class="ins__t">Главное — в карточке</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">Проблема</h4><p>Клиенту нужно быстро понять, кого и за сколько он выбирает.</p></div>
+      <div class="ins__c"><h4 class="plabel sr-only">Решение в интерфейсе</h4><p>У мастера видны фото, стаж и рейтинг, у услуги — цена и длительность.</p></div>
+    </li><li class="ins__row">
+      <span class="ins__n">03</span>
+      <h3 class="ins__t">Свободное время видно сразу</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">Проблема</h4><p>Время визита зависит от мастера и услуги.</p></div>
+      <div class="ins__c"><h4 class="plabel sr-only">Решение в интерфейсе</h4><p>Недельная лента дат и сетка слотов, занятое время приглушено.</p></div>
+    </li><li class="ins__row">
+      <span class="ins__n">04</span>
+      <h3 class="ins__t">Понятный выбор услуг</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">Проблема</h4><p>Стоимость и длительность важно знать до выбора слота.</p></div>
+      <div class="ins__c"><h4 class="plabel sr-only">Решение в интерфейсе</h4><p>Список услуг с ценой и временем, итог обновляется при выборе.</p></div>
+    </li><li class="ins__row">
+      <span class="ins__n">05</span>
+      <h3 class="ins__t">Записи под рукой</h3>
+      <div class="ins__c"><h4 class="plabel sr-only">Проблема</h4><p>Клиенту и бизнесу нужно управлять записями.</p></div>
+      <div class="ins__c"><h4 class="plabel sr-only">Решение в интерфейсе</h4><p>Будущие и прошедшие записи, отмена и оценка визита.</p></div>
+    </li></ol></div></div></div>
+  </section><section class="cs" id="platform" aria-labelledby="platform-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">05</span><span class="label">Платформа</span></div>
+    <h2 class="cs__title" id="platform-t">Почему <em>Telegram Mini App</em></h2>
+    <p class="cs__lead">Использование Telegram позволяет сократить число действий перед началом записи.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--cards"><div class="cards cards--plain cols-3"><article class="ccard"><div class="pp"><span class="chip chip--plain">Без установки</span><p>Клиенту не нужно устанавливать отдельное приложение.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Привычная среда</span><p>Клиент уже пользуется Telegram.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Ссылка или QR-код</span><p>Барбершоп может делиться ссылкой или QR-кодом.</p></div></article></div></div><div class="blk blk--note"><p class="note">Возможное развитие: реклама, платежи и боты. В концепте они не прорабатывались.</p></div></div>
+  </section><section class="cs" id="scenario" aria-labelledby="scenario-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">06</span><span class="label">Сценарий</span></div>
+    <h2 class="cs__title" id="scenario-t">Путь клиента <em>до записи</em></h2>
+    <p class="cs__lead">Путь клиента от поиска барбершопа до подтверждения записи.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--scenario"><ol class="scn"><li class="scn__i"><span class="scn__n">01</span><h4 class="scn__t">Поиск барбершопа</h4><p>Выбор из каталога: списком или на карте.</p></li><svg class="scn__a scn__a--h" viewBox="0 0 22 9" width="22" height="9" aria-hidden="true"><path d="M0 4.5H21M17.5 1L21 4.5L17.5 8" fill="none" stroke="currentColor" stroke-width="1"/></svg><svg class="scn__a scn__a--v" viewBox="0 0 9 22" width="9" height="22" aria-hidden="true"><path d="M4.5 0V21M1 17.5L4.5 21L8 17.5" fill="none" stroke="currentColor" stroke-width="1"/></svg><li class="scn__i"><span class="scn__n">02</span><h4 class="scn__t">Выбор мастера</h4><p>Фото, стаж, оценки и портфолио работ.</p></li><svg class="scn__a scn__a--h" viewBox="0 0 22 9" width="22" height="9" aria-hidden="true"><path d="M0 4.5H21M17.5 1L21 4.5L17.5 8" fill="none" stroke="currentColor" stroke-width="1"/></svg><svg class="scn__a scn__a--v" viewBox="0 0 9 22" width="9" height="22" aria-hidden="true"><path d="M4.5 0V21M1 17.5L4.5 21L8 17.5" fill="none" stroke="currentColor" stroke-width="1"/></svg><li class="scn__i"><span class="scn__n">03</span><h4 class="scn__t">Выбор услуги</h4><p>Цена и длительность рядом с названием.</p></li><svg class="scn__a scn__a--h" viewBox="0 0 22 9" width="22" height="9" aria-hidden="true"><path d="M0 4.5H21M17.5 1L21 4.5L17.5 8" fill="none" stroke="currentColor" stroke-width="1"/></svg><svg class="scn__a scn__a--v" viewBox="0 0 9 22" width="9" height="22" aria-hidden="true"><path d="M4.5 0V21M1 17.5L4.5 21L8 17.5" fill="none" stroke="currentColor" stroke-width="1"/></svg><li class="scn__i"><span class="scn__n">04</span><h4 class="scn__t">Выбор времени</h4><p>Дата и время у выбранного мастера.</p></li><svg class="scn__a scn__a--h" viewBox="0 0 22 9" width="22" height="9" aria-hidden="true"><path d="M0 4.5H21M17.5 1L21 4.5L17.5 8" fill="none" stroke="currentColor" stroke-width="1"/></svg><svg class="scn__a scn__a--v" viewBox="0 0 9 22" width="9" height="22" aria-hidden="true"><path d="M4.5 0V21M1 17.5L4.5 21L8 17.5" fill="none" stroke="currentColor" stroke-width="1"/></svg><li class="scn__i"><span class="scn__n">05</span><h4 class="scn__t">Подтверждение записи</h4><p>Итоговая стоимость и запись в разделе «Ваши брони».</p></li></ol></div><div class="blk blk--cards"><div class="cards cards--plain cols-2"><article class="ccard"><div class="pp"><span class="chip chip--plain">Особенности расписания</span><ul class="plist"><li>Разная длительность услуг</li><li>Время привязано к конкретному мастеру</li><li>Ограниченное число слотов в день</li></ul></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Для кого сценарий</span><p>Сценарий рассчитан как на одиночных мастеров, так и на барбершопы с несколькими специалистами.</p></div></article></div></div></div>
+  </section><section class="cs" id="interface" aria-labelledby="interface-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">07</span><span class="label">Интерфейс</span></div>
+    <h2 class="cs__title" id="interface-t">Как принципы <em>выглядят на экранах</em></h2>
+    <p class="cs__lead">Ключевые экраны концепта в порядке сценария. Названия, цены и оценки в макетах — иллюстративные данные.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--feature"><div class="feat feat--right">
+    <div class="feat__text"><h3 class="feat__title">Каталог барбершопов <em>с первого экрана</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Помочь быстро найти барбершоп.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>Каталог с переключением между списком и картой.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--multiply"><img class="fig__img" src="../../assets/projects/barberbook/img/phone-catalog.webp" alt="Экран «Каталог барбершопов» в Telegram Mini App BarberBook" width="1500" height="1436" loading="lazy" decoding="async"></figure></div>
+  </div></div><div class="blk blk--feature"><div class="feat feat--left">
+    <div class="feat__text"><h3 class="feat__title">Страница барбершопа <em>в одном экране</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Помочь выбрать услуги и мастера.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>Мастера, услуги и цены собраны на одной странице.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--plain" style="max-width:460px"><img class="fig__img" src="../../assets/projects/barberbook/img/phone-boroda.webp" alt="Страница барбершопа BORODA с блоком «Наши услуги»" width="1157" height="1500" loading="lazy" decoding="async"></figure></div>
+  </div></div><div class="blk blk--feature"><div class="feat feat--right">
+    <div class="feat__text"><h3 class="feat__title">Профиль мастера: <em>работы и оценки</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Помочь оценить мастера перед записью.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>Фото, стаж, рейтинг и портфолио на одном экране.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--plain" style="max-width:300px"><img class="fig__img" src="../../assets/projects/barberbook/img/phone-master.webp" alt="Профиль мастера: фото, стаж, рейтинг и портфолио работ" width="733" height="1500" loading="lazy" decoding="async"></figure></div>
+  </div></div><div class="blk blk--feature"><div class="feat feat--left">
+    <div class="feat__text"><h3 class="feat__title">Услуги: цена <em>и время рядом</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Показать стоимость и длительность визита.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>У каждой услуги указаны цена и время, общий итог обновляется при выборе.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--plain" style="max-width:520px"><img class="fig__img" src="../../assets/projects/barberbook/img/phone-services-stone.webp" alt="Экран «Услуги»: список услуг с ценой, длительностью и панелью итога" width="1200" height="1358" loading="lazy" decoding="async"></figure></div>
+  </div></div><div class="blk blk--feature"><div class="feat feat--right">
+    <div class="feat__text"><h3 class="feat__title">Свободное время <em>видно сразу</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Помочь выбрать удобный слот.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>Даты и свободное время показаны в сетке расписания.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--plain" style="max-width:460px"><img class="fig__img" src="../../assets/projects/barberbook/img/phone-booking.webp" alt="Экран «Оформление заказа»: выбор даты и времени визита" width="1117" height="1500" loading="lazy" decoding="async"></figure></div>
+  </div></div><div class="blk blk--feature"><div class="feat feat--left">
+    <div class="feat__text"><h3 class="feat__title">Записи <em>и оценка визита</em></h3><div class="feat__parts"><div class="pp"><span class="chip chip--sun">Задача</span><p>Дать клиенту управлять своими записями.</p></div><div class="pp"><span class="chip chip--mint">Решение</span><p>Будущие и прошедшие записи разделены, доступна отмена будущей записи и оценка прошедшего визита.</p></div></div></div>
+    <div class="feat__media"><figure class="fig fig--dark"><img class="fig__img" src="../../assets/projects/barberbook/img/bookings-1.webp" alt="Раздел «Ваши брони», вкладка «Будущие»: записи с кнопкой «Отменить»" width="999" height="1021" loading="lazy" decoding="async"><img class="fig__img" src="../../assets/projects/barberbook/img/bookings-2.webp" alt="Раздел «Ваши брони», вкладка «Прошедшие»: оценка визита" width="999" height="1024" loading="lazy" decoding="async"></figure></div>
+  </div></div></div>
+  </section><section class="cs" id="metrics" aria-labelledby="metrics-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">08</span><span class="label">Критерии успеха</span></div>
+    <h2 class="cs__title" id="metrics-t">Как оценить <em>MVP</em></h2>
+    <p class="cs__lead">Критерии, по которым можно оценить MVP после запуска.</p>
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--cards"><div class="cards cards--plain cols-3"><article class="ccard"><div class="pp"><span class="chip chip--plain">Подключение бизнеса</span><p>Число барбершопов, завершивших настройку профиля и расписания.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Конверсия записи</span><p>Доля начатых бронирований, завершившихся подтверждением.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Повторное использование</span><p>Доля клиентов, совершивших более одной записи за выбранный период.</p></div></article></div></div></div>
+  </section><section class="cs" id="reflection" aria-labelledby="reflection-t">
+    <header class="cs__head"><div class="cs__bar"><span class="label">09</span><span class="label">Итог</span></div>
+    <h2 class="cs__title" id="reflection-t">Что получилось <em>и что дальше</em></h2>
+    
+    
+  </header>
+    <div class="cs__body"><div class="blk blk--cards"><div class="cards cards--plain cols-3"><article class="ccard"><div class="pp"><span class="chip chip--mint">Что спроектировал</span><p>Структуру сервиса, сценарий записи и ключевые экраны.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--sun">Что нужно проверить</span><p>Перед разработкой нужно проверить потребности бизнеса, удобство сценария и готовность барбершопов подключаться.</p></div></article><article class="ccard"><div class="pp"><span class="chip chip--plain">Следующий шаг</span><p>Проверить сценарий на прототипе и уточнить требования к управлению расписанием и клиентскими данными.</p></div></article></div></div></div>
+  </section>
+</div></div><nav class="wrap also" aria-label="Другие проекты"><div class="also__grid also__grid--one">
+    <a href="../../projects/praybible/"><span class="label">Другой проект →</span><div class="also__t">PrayBible</div></a>
+  </div></nav></main>
+  <footer id="footer">
+    <div class="wrap footer">
+      <span>© 2026 Данил Сафин</span>
+      <a class="link" href="#top" onclick="window.scrollTo({top:0});return false;">Наверх ↑</a>
+    </div></footer>
   <script type="module" src="../../js/case.js"></script>
 </body>
 </html>

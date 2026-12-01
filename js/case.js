@@ -3,7 +3,8 @@ import { glueDom } from "./typo.js";
 // data/projects.js (шапка, соседние проекты) и data/cases/<slug>.js (содержимое).
 import { PROJECTS } from "../data/projects.js";
 import { esc, renderNav, renderFooter, reveal } from "./common.js";
-import { renderCover, renderSection, setBase, initJourneys } from "./case-blocks.js";
+import { renderCover, renderSection, setBase, initJourneys, initVideos } from "./case-blocks.js";
+import { initLightbox } from "./lightbox.js";
 
 const BASE = "../../";
 setBase(BASE);
@@ -40,6 +41,7 @@ async function build() {
       if (data.compact) main.querySelector(".case").classList.add("case--compact");
       if (data.theme) { const el = main.querySelector(".case"); for (const [k, v] of Object.entries(data.theme)) el.style.setProperty("--" + k, v); }
       initJourneys();
+      initVideos();
       return;
     } catch (e) { console.error("Не удалось загрузить кейс:", e); }
   }
@@ -51,6 +53,23 @@ async function build() {
       <div class="case-soon"><div class="h2">Скоро</div><p>Презентация этого кейса появится на этой странице.</p></div>
     </div>${also}`;
 }
-await build();
+if (main.dataset.prerendered === "true") {
+  // HTML уже собран build.mjs — цепляем только поведение
+  markHero();
+  initJourneys();
+  initVideos();
+  initLightbox();
+} else {
+  await build();
+  markHero();
+  initLightbox();
+}
 reveal();
 glueDom();
+
+// Изображение-«герой» кейса получает имя для cross-document View Transition
+function markHero() {
+  const img = main.querySelector(".cover__phone, .cover__img");
+  const slug = document.body.dataset.slug;
+  if (img && slug) img.style.viewTransitionName = `cover-${slug}`;
+}

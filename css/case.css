@@ -3,6 +3,23 @@
    Все размеры берутся из токенов ниже. Новые значения «от балды» не добавляем:
    нужен другой размер — меняем токен или берём ступень шкалы.
    ============================================================ */
+/* Playfair Display 700 — только для специмена типографики в кейсах */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/playfair-display-cyrillic-700-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/playfair-display-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 .case {
   /* цвета: семантические оттенки блоков (остальное — токены сайта из style.css) */
   --tint-sun: #f4e2a6;
@@ -35,9 +52,9 @@
 .chip--sun { background: var(--tint-sun); } .chip--mint { background: var(--tint-mint); }
 .chip--sky { background: var(--tint-sky); } .chip--ice { background: var(--tint-ice); }
 .chip--plain { background: var(--bg-2); }
-.chip--accent { background: var(--accent); color: var(--accent-ink); }
+.chip--accent { background: var(--accent-text); color: var(--accent-ink); }
 /* HypothesisBadge — единственная метка гипотезы */
-.hyp { display: inline-block; align-self: flex-start; font: 600 var(--fs-small)/1 var(--font); color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: var(--sp-2) var(--sp-3); white-space: nowrap; }
+.hyp { display: inline-block; align-self: flex-start; font: 600 var(--fs-small)/1 var(--font); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 999px; padding: var(--sp-2) var(--sp-3); white-space: nowrap; }
 .plabel { font: 600 var(--fs-small)/1.3 var(--font); color: var(--ink); }
 .bar.bar--key { border: 0; background: var(--tint-sun); border-radius: var(--r); padding: var(--sp-5) clamp(24px, 2.4vw, 32px); font-weight: 500; font-size: var(--fs-lead); max-width: none; }
 .note { color: var(--ink-2); font-size: var(--fs-small); line-height: 1.55; max-width: 44rem; }
@@ -147,7 +164,7 @@
 .ins__row { display: grid; grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--sp-3) clamp(16px, 2.4vw, 32px); padding-block: var(--sp-5); border-top: 1px solid var(--ink); }
 .ins--one .ins__row { grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.4fr); }
 .ins__head { border-top: 0; padding-block: 0 var(--sp-3); font: 600 var(--fs-small)/1.3 var(--font); color: var(--ink); }
-.ins__n { font: 600 var(--fs-small)/1.5 var(--font); color: var(--accent); margin: 0; }
+.ins__n { font: 600 var(--fs-small)/1.5 var(--font); color: var(--accent-text); margin: 0; }
 .ins__t { font-weight: 600; font-size: var(--fs-small); line-height: 1.5; margin: 0; }
 .ins__c { display: grid; gap: 0; align-content: start; color: var(--ink-2); }
 .ins__c p { font-size: var(--fs-small); line-height: 1.5; margin: 0; }
@@ -230,7 +247,7 @@
 .fig--dark .fig__img { flex: 1 1 0; min-width: 0; width: 100%; max-height: none; }
 .scn { display: flex; align-items: stretch; gap: var(--sp-3); }
 .scn__i { flex: 1 1 0; min-width: 0; background: var(--card); box-shadow: 0 0 0 1px var(--line); border-radius: var(--r-sm); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-small); line-height: 1.45; color: var(--ink-2); }
-.scn__n { font: 600 var(--fs-label)/1 var(--font); color: var(--accent); letter-spacing: .06em; }
+.scn__n { font: 600 var(--fs-label)/1 var(--font); color: var(--accent-text); letter-spacing: .06em; }
 .scn__t { font-weight: 600; font-size: var(--fs-body); line-height: 1.3; color: var(--ink); }
 .scn + .note { margin-top: var(--sp-4); }
 .scn__a { flex: none; align-self: center; color: var(--ink); }
@@ -308,5 +325,15 @@
 
 /* Плашка статуса кейса: одна на кейс, вместо повторяющихся оговорок */
 .status { display: flex; gap: var(--sp-3); align-items: baseline; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--accent); border-radius: var(--radius, 12px); font-size: var(--fs-small); line-height: 1.5; color: var(--ink-2); }
-.status b { color: var(--accent); font-weight: 600; flex: none; }
+.status b { color: var(--accent-text); font-weight: 600; flex: none; }
 @media (max-width: 640px) { .status { flex-direction: column; gap: var(--sp-1); } }
+
+/* Лайтбокс иллюстраций: <dialog> + кнопка закрытия */
+figure.fig img[role="button"], .case img[role="button"] { cursor: zoom-in; }
+.case img[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.lbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; overflow: visible; }
+.lbox::backdrop { background: rgba(21, 20, 15, .84); }
+.lbox__img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; border-radius: 8px; background: #fafaf8; }
+.lbox__close { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: #fafaf8; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.lbox__close:hover { background: var(--bg-2); }
+.lbox__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

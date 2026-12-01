@@ -16,8 +16,8 @@ export default {
   cover: {
     eyebrow: "Кейс · Мобильное приложение",
     brand: {
-      icon: { src: IMG + "logo-icon.webp", w: 256, h: 256 },
-      wordmark: { src: IMG + "wordmark.webp", w: 1470, h: 370, alt: "PrayBible" },
+      icon: { src: IMG + "logo-icon.webp", w: 256, h: 256, eager: true },
+      wordmark: { src: IMG + "wordmark.webp", w: 1470, h: 370, alt: "PrayBible", eager: true },
     },
     tagline: "AI-продукт для верующих: спокойные цифровые ритуалы, которым доверяют люди из разных поколений",
     meta: [
@@ -27,7 +27,7 @@ export default {
       ["Срок", "3 месяца"],
     ],
     result: "Результат: приложение опубликовано в App Store и Google Play.",
-    image: { src: IMG + "cover-phone-device.webp", w: 613, h: 1100, alt: "Главный экран приложения PrayBible на смартфоне" },
+    image: { src: IMG + "cover-phone-device.webp", w: 613, h: 1100, alt: "Главный экран приложения PrayBible на смартфоне", eager: true },
   },
 
   // ---------- Разделы (в порядке презентации) ----------

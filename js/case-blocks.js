@@ -32,7 +32,7 @@ export const setBase = (b) => { BASE = b; };
 const url = (s) => (s && !/^(https?:|data:|\/)/.test(s) ? BASE + s : s);
 
 const img = (i, cls = "", extra = "") =>
-  `<img${cls ? ` class="${cls}"` : ""} src="${esc(url(i.src))}" alt="${esc(i.alt ?? "")}" width="${i.w}" height="${i.h}" ${i.eager ? 'loading="eager"' : 'loading="lazy" decoding="async"'}${extra}>`;
+  `<img${cls ? ` class="${cls}"` : ""} src="${esc(url(i.src))}" alt="${esc(i.alt ?? "")}" width="${i.w}" height="${i.h}" ${i.eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}${extra}>`;
 
 // --- Мелкие компоненты ----------------------------------------------------------
 const chip = (c) => `<span class="chip chip--${esc(c.tone || "plain")}">${plain(c.text)}</span>`;
@@ -278,7 +278,7 @@ function videoSlot(v) {
   if (v.src && v.frame) {
     const f = v.frame, s = f.screen, pc = (n, d) => `${((n / d) * 100).toFixed(3)}%`;
     return `<figure class="vphone" style="aspect-ratio:${f.w} / ${f.h}">
-      <video autoplay muted loop playsinline preload="auto"${v.poster ? ` poster="${esc(url(v.poster))}"` : ""} aria-label="${esc(v.label || "Видео")}" style="left:${pc(s.x, f.w)};top:${pc(s.y, f.h)};width:${pc(s.w, f.w)};height:${pc(s.h, f.h)}"><source src="${esc(url(v.src))}" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" data-autoplay${v.poster ? ` poster="${esc(url(v.poster))}"` : ""} aria-label="${esc(v.label || "Видео")}" style="left:${pc(s.x, f.w)};top:${pc(s.y, f.h)};width:${pc(s.w, f.w)};height:${pc(s.h, f.h)}"><source src="${esc(url(v.src))}" type="video/mp4"></video>
       <img class="vphone__frame" src="${esc(url(f.src))}" width="${f.w}" height="${f.h}" alt="" loading="lazy" decoding="async">
     </figure>`;
   }
@@ -361,8 +361,7 @@ export function renderCover(c) {
 }
 
 // Мобильная кривая пути: рисуется по реальным позициям эмодзи (работает при любой высоте карточек)
-export function initJourneys(root = document) {
-  root.querySelectorAll(".jsteps").forEach((ol) => {
+export function initJourneys(root = document) {  root.querySelectorAll(".jsteps").forEach((ol) => {
     const svg = ol.querySelector(".jv"); if (!svg) return;
     const draw = () => {
       const on = getComputedStyle(ol.querySelector(".jstep__emoji") || ol).display !== "none";
@@ -377,4 +376,22 @@ export function initJourneys(root = document) {
     ol.querySelectorAll("img").forEach((i) => i.addEventListener("load", draw));
     window.addEventListener("resize", draw);
   });
+}
+
+// Видео в мокапах: без preload и без автозапуска вне экрана — играем только когда блок в кадре
+export function initVideos(root = document) {
+  const vids = [...root.querySelectorAll("video[data-autoplay]")];
+  if (!vids.length) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    vids.forEach((v) => { v.removeAttribute("data-autoplay"); v.controls = true; v.preload = "metadata"; });
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); }
+      else v.pause();
+    }
+  }, { rootMargin: "200px 0px" });
+  vids.forEach((v) => io.observe(v));
 }

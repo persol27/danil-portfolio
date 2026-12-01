@@ -19,9 +19,10 @@ assets/projects/<slug>/     cover.webp · img/ · video/
 2. **Страница.** Папка `projects/<slug>/` уже есть для X-Mall и BarberBook. Для нового проекта скопируйте `projects/praybible/index.html` и поменяйте только `data-slug="<slug>"`.
 3. **Данные проекта** — `data/projects.js`: у существующей заглушки поменяйте `status: "ready"`, `hasCase: true`, впишите `cover`, `coverW/coverH`, `coverBg`, `caption`, `category`, `platform`. Новый проект — новый объект в массиве `PROJECTS`. Порядок в массиве = порядок карточек на главной и ссылки «предыдущий / следующий».
 4. **Контент** — создайте `data/cases/<slug>.js` по образцу `praybible.js` (`export default { cover, sections }`).
-5. **Проверка** — см. раздел 6.
+5. **Сборка** — `node build.mjs`: генерирует `projects/<slug>/index.html` со статическим HTML (шапка, обложка, секции, ссылки на соседние проекты). Запускайте после каждой правки данных кейса; без сборки страница покажет старую версию.
+6. **Проверка** — см. раздел 6.
 
-Менять `index.html`, роутинг и ссылки не нужно: карточка на главной ведёт на `projects/<slug>/`, страница сама подтягивает данные.
+Страницы кейсов собираются из данных, `index.html` руками не правят: правка живёт в `data/cases/<slug>.js` и `css/case.css`.
 
 ## 2. Формат данных
 

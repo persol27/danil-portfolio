@@ -33,7 +33,7 @@ export default {
       ["Статус", "Концепт, не запущен"],
     ],
     result: "Проработал структуру сервиса, сценарий записи и интерфейс MVP.",
-    image: { src: IMG + "phone-boroda.webp", w: 1157, h: 1500, alt: "Экран барбершопа BarberBook с блоком «Наши услуги» на двух смартфонах" },
+    image: { src: IMG + "phone-boroda.webp", w: 1157, h: 1500, alt: "Экран барбершопа BarberBook с блоком «Наши услуги» на двух смартфонах", eager: true },
   },
 
   sections: [

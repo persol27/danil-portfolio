@@ -11,7 +11,7 @@ const list = document.getElementById("project-list");
 list.innerHTML = PROJECTS.map((p, i) => {
   const soon = p.status !== "ready";
   const media = p.cover
-    ? `<picture>${p.coverM ? `<source media="(max-width: 760px)" srcset="${esc(p.coverM)}" width="${p.coverMW || 1440}" height="${p.coverMH || 1800}">` : ""}<img src="${esc(p.cover)}" alt="${esc(p.coverAlt || p.title)}" width="${p.coverW || 3000}" height="${p.coverH || 1691}" loading="lazy" decoding="async"></picture>`
+    ? `<picture>${p.coverM ? `<source media="(max-width: 760px)" srcset="${esc(p.coverMSet || p.coverM)}" sizes="92vw" width="${p.coverMW || 1440}" height="${p.coverMH || 1800}">` : ""}<img src="${esc(p.cover)}"${p.coverSet ? ` srcset="${esc(p.coverSet)}" sizes="(max-width: 1200px) 92vw, 600px"` : ""} alt="${esc(p.coverAlt || p.title)}" width="${p.coverW || 3000}" height="${p.coverH || 1691}" loading="lazy" decoding="async" style="view-transition-name:cover-${esc(p.slug)}"></picture>`
     : `<span class="card__soon" aria-hidden="true">${esc(p.title)}</span>`;
   return `
   <a class="card reveal ${soon ? "card--soon" : ""}" href="projects/${esc(p.slug)}/" aria-label="${esc(p.title)}: ${soon ? "кейс в подготовке" : "открыть кейс"}">
