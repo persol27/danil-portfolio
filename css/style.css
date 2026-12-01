@@ -322,17 +322,28 @@ main:focus { outline: none; }
 
 /* View Transitions: обложка карточки перетекает в обложку кейса.
    Cross-document — запасной путь без клиентского роутера; обычный режим — js/router.js.
-   Сам переход — «шторка»: старая страница стоит на месте, новая наплывает снизу
-   плотным слоем, поэтому нет двойного полупрозрачного призрака и мутного кадра.
+   Новая страница наплывает снизу, но её верхняя кромка размыта маской, а старая
+   мягко гаснет под ней — стык не читается жёсткой линией, и при этом нет двух
+   полупрозрачных страниц друг поверх друга, из-за которых кадр мутнел.
    При reduced motion всё выключено. */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 @keyframes vt-in {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+  from { transform: translateY(100%); opacity: .92; }
+  to { transform: none; opacity: 1; }
 }
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.22, .61, .36, 1) both; }
-::view-transition-group(root) { animation-duration: .42s; }
-::view-transition-group(nav) { animation-duration: .42s; }
+@keyframes vt-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-3%) scale(.99); }
+}
+::view-transition-old(root) {
+  animation: vt-out .46s cubic-bezier(.4, 0, .7, .2) both;
+}
+::view-transition-new(root) {
+  animation: vt-in .46s cubic-bezier(.22, .61, .36, 1) both;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 160px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 160px);
+}
+::view-transition-group(root) { animation-duration: .46s; }
+::view-transition-group(nav) { animation-duration: .46s; }

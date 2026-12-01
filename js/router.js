@@ -235,6 +235,15 @@ async function go(url, { push = true, y = 0 } = {}) {
     await document.startViewTransition(commit);
   } else {
     await commit();
+    // без View Transitions (или при «назад») содержимое мягко проявляется,
+    // чтобы смена страницы не была мгновенной вспышкой
+    const main = document.querySelector("main");
+    if (main && main.animate && !reduceMQ.matches) {
+      main.animate(
+        [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+        { duration: 220, easing: "cubic-bezier(.22, .61, .36, 1)" }
+      );
+    }
   }
 }
 
