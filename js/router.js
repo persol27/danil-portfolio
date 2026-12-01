@@ -186,9 +186,11 @@ function scrollToTarget(url) {
   const hash = new URL(url).hash;
   if (hash.length > 1) {
     const el = document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (el) { el.scrollIntoView({ block: "start" }); return; }
+    // behavior: "instant" — иначе глобальный scroll-behavior: smooth заставляет страницу
+    // ещё ехать к цели уже после подмены, и это спорит с анимацией появления
+    if (el) { el.scrollIntoView({ block: "start", behavior: "instant" }); return; }
   }
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 // --- Сам переход ------------------------------------------------------------
@@ -246,7 +248,7 @@ async function go(url, { push = true, y = 0 } = {}) {
       location.assign(url);
       return;
     }
-    if (y > 0) window.scrollTo(0, y); else scrollToTarget(url);
+    if (y > 0) window.scrollTo({ top: y, behavior: "instant" }); else scrollToTarget(url);
     // фокус — на новое содержимое, иначе он теряется вместе со старой ссылкой
     const main = document.querySelector("main");
     if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
