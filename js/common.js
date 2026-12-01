@@ -24,13 +24,18 @@ export function footerHTML() {
     </div>`;
 }
 
+let navScroll = null;
+
 export function renderNav(base = "") {
   const el = document.getElementById("nav");
   if (!el) return;
   el.innerHTML = navHTML(base);
-  const onScroll = () => el.classList.toggle("is-scrolled", window.scrollY > 8);
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  // при клиентских переходах шапка перерисовывается — слушатель заводим один раз
+  if (!navScroll) {
+    navScroll = () => el.classList.toggle("is-scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", navScroll, { passive: true });
+  }
+  navScroll();
 }
 
 export function renderFooter(base = "") {
@@ -39,10 +44,17 @@ export function renderFooter(base = "") {
   el.innerHTML = footerHTML();
 }
 
+// Наблюдатель за появлением блоков один на сайт: при клиентских переходах
+// reveal() вызывается снова, но новые IntersectionObserver не плодятся.
+let revealIO = null;
+
 export function reveal() {
-  const items = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) return;
   document.documentElement.classList.add("reveal-on");
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-  items.forEach((i) => io.observe(i));
+  if (!revealIO) {
+    revealIO = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+  }
+  document.querySelectorAll(".reveal:not(.in)").forEach((i) => revealIO.observe(i));
 }

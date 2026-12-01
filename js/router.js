@@ -1,0 +1,262 @@
+// Переход между страницами без полной перезагрузки.
+// По клику на внутреннюю ссылку достаём нужный HTML, подменяем <main>, <title>,
+// метаданные и подключённые стили, заново поднимаем поведение страницы и
+// прокручиваем к началу. Плавность даёт View Transitions API, если он есть.
+// Любая осечка (fetch, неизвестная страница) — обычная навигация браузера.
+
+const noop = () => {};
+const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+const FILE_EXT = /\.(pdf|zip|rar|7z|png|jpe?g|webp|avif|gif|svg|mp4|webm|mp3|js|mjs|css|json|txt|woff2?)$/i;
+
+let cleanup = noop;          // снятие слушателей текущей страницы
+let token = 0;               // номер текущего перехода, старые ответы отбрасываем
+const cache = new Map();     // url → разобранный документ
+const pageInits = {};        // "home" | "case" → функция инициализации
+
+// --- Загрузка и разбор ------------------------------------------------------
+
+function load(url) {
+  if (cache.has(url)) return Promise.resolve(cache.get(url));
+  return fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } })
+    .then((r) => {
+      if (!r.ok) throw new Error(r.status + " " + url);
+      const type = r.headers.get("content-type") || "";
+      if (type && !type.includes("text/html")) throw new Error("не HTML: " + type);
+      return r.text();
+    })
+    .then((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      if (cache.size > 6) cache.clear();   // держим немного разобранных страниц, иначе пухнет память
+      cache.set(url, doc);
+      return doc;
+    });
+}
+
+// Подготовка первого экрана: декодируем обложку и прогреваем стили нужной страницы,
+// чтобы в снимок перехода и в первую отрисовку не попала пустота.
+function warm(doc, url) {
+  const jobs = [];
+  for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) {
+    jobs.push(fetch(abs(l.getAttribute("href"), url), { credentials: "same-origin" }).catch(noop));
+  }
+  const img = doc.querySelector("main .cover__phone, main .cover__img, main .card img");
+  const src = img && img.getAttribute("src");
+  if (src) {
+    const pre = new Image();
+    pre.src = new URL(src, url).href;
+    if (pre.decode) jobs.push(pre.decode().catch(noop));
+  }
+  return Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 400))]);
+}
+
+// --- Подмена документа ------------------------------------------------------
+
+const abs = (href, base) => { try { return new URL(href, base).href; } catch { return href; } };
+
+function syncAttrs(el, from) {
+  for (const a of [...el.attributes]) if (!from.hasAttribute(a.name)) el.removeAttribute(a.name);
+  for (const a of [...from.attributes]) if (el.getAttribute(a.name) !== a.value) el.setAttribute(a.name, a.value);
+}
+
+// Стили добавляем до подмены контента (иначе кейс успеет показаться без case.css),
+// а лишние убираем после (иначе на миг «раздевается» уходящая страница).
+function addStyles(doc, url) {
+  const want = new Map();
+  for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) want.set(abs(l.getAttribute("href"), url), l);
+  const have = new Set();
+  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) have.add(abs(l.getAttribute("href"), location.href));
+  for (const [href, l] of want) if (!have.has(href)) document.head.append(document.importNode(l, true));
+  return want;
+}
+
+function dropStyles(want) {
+  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) {
+    if (!want.has(abs(l.getAttribute("href"), location.href))) l.remove();
+  }
+}
+
+function syncPreload(doc, url) {
+  const pre = doc.querySelector('link[rel="preload"][as="image"]');
+  const curPre = document.querySelector('link[rel="preload"][as="image"]');
+  const wantHref = pre ? abs(pre.getAttribute("href"), url) : null;
+  const haveHref = curPre ? abs(curPre.getAttribute("href"), location.href) : null;
+  if (wantHref !== haveHref) {
+    if (pre && curPre) curPre.replaceWith(document.importNode(pre, true));
+    else if (pre) document.head.append(document.importNode(pre, true));
+    else if (curPre) curPre.remove();
+  }
+}
+
+function headKey(el) {
+  return el.tagName === "LINK"
+    ? "link:" + el.getAttribute("rel")
+    : "meta:" + (el.getAttribute("property") || el.getAttribute("name"));
+}
+
+const HEAD_SEL = 'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]';
+
+function syncHead(doc, url) {
+  const next = new Map();
+  for (const el of doc.head.querySelectorAll(HEAD_SEL)) next.set(headKey(el), el);
+  const cur = new Map();
+  for (const el of document.head.querySelectorAll(HEAD_SEL)) cur.set(headKey(el), el);
+  for (const [k, el] of next) {
+    const old = cur.get(k);
+    if (old) old.replaceWith(document.importNode(el, true));
+    else document.head.append(document.importNode(el, true));
+  }
+  for (const [k, el] of cur) if (!next.has(k)) el.remove();
+  syncPreload(doc, url);
+  if (doc.title && doc.title !== document.title) document.title = doc.title;
+  document.documentElement.lang = doc.documentElement.lang || "ru";
+}
+
+function applyDocument(doc, url) {
+  const next = doc.querySelector("main");
+  const cur = document.querySelector("main");
+  // тело страницы, ссылка «к содержимому» и атрибуты <body> (data-slug у кейсов)
+  syncAttrs(document.body, doc.body);
+  const skip = doc.querySelector(".skip");
+  if (skip) {
+    const curSkip = document.querySelector(".skip");
+    if (curSkip) curSkip.replaceWith(document.importNode(skip, true));
+  }
+  const want = addStyles(doc, url);
+  syncHead(doc, url);
+  cur.replaceWith(document.importNode(next, true));
+  dropStyles(want);
+}
+
+// --- Инициализация страницы -------------------------------------------------
+
+function initPage() {
+  const isCase = Boolean(document.body.dataset.slug);
+  const key = isCase ? "case" : "home";
+  const ready = pageInits[key]
+    ? Promise.resolve(pageInits[key])
+    : import(new URL(isCase ? "./case-page.js" : "./home.js", import.meta.url).href)
+        .then((m) => (pageInits[key] = isCase ? m.initCase : m.initHome));
+  return ready.then((init) => init() || noop);
+}
+
+// --- Прокрутка --------------------------------------------------------------
+
+function scrollToTarget(url) {
+  const hash = new URL(url).hash;
+  if (hash.length > 1) {
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (el) { el.scrollIntoView({ block: "start" }); return; }
+  }
+  window.scrollTo(0, 0);
+}
+
+// --- Сам переход ------------------------------------------------------------
+
+async function go(url, { push = true, y = 0 } = {}) {
+  const my = ++token;
+  let doc;
+  try {
+    doc = await load(url);
+  } catch (e) {
+    console.warn("Клиентский переход не удался, открываю страницу заново:", e);
+    location.assign(url);
+    return;
+  }
+  if (my !== token) return;
+  if (!doc.querySelector("main")) { location.assign(url); return; }
+
+  await warm(doc, url);
+  if (my !== token) return;
+
+  if (push) history.replaceState({ ...history.state, scroll: window.scrollY }, "");
+
+  const commit = async () => {
+    cleanup();
+    applyDocument(doc, url);
+    cleanup = (await initPage()) || noop;
+    if (push) history.pushState({ scroll: y }, "", url);
+    if (y > 0) window.scrollTo(0, y); else scrollToTarget(url);
+    // фокус — на новое содержимое, иначе он теряется вместе со старой ссылкой
+    const main = document.querySelector("main");
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  };
+
+  if (push && document.startViewTransition && !reduceMQ.matches) {
+    const t = document.startViewTransition(commit);
+    t.finished.catch(noop);
+  } else {
+    await commit();
+  }
+}
+
+// --- Перехват ссылок --------------------------------------------------------
+
+function isHTMLLink(url, a) {
+  if (url.origin !== location.origin) return false;
+  if (a.hasAttribute("download") || (a.target && a.target !== "_self")) return false;
+  if (a.dataset.noSpa !== undefined) return false;
+  if (FILE_EXT.test(url.pathname)) return false;
+  return true;
+}
+
+function onClick(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const url = new URL(a.getAttribute("href"), location.href);
+  if (!/^https?:$/.test(url.protocol)) return;
+  if (!isHTMLLink(url, a)) return;
+
+  const same = url.pathname === location.pathname && url.search === location.search;
+  if (same) {
+    // якорь на этой же странице отдаём браузеру, клик по «текущей» — просто вверх
+    if (url.hash) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduceMQ.matches ? "auto" : "smooth" });
+    return;
+  }
+
+  e.preventDefault();
+  go(url.href);
+}
+
+function prefetch(a) {
+  if (!a || a.dataset.prefetched) return;
+  const url = new URL(a.getAttribute("href"), location.href);
+  if (!isHTMLLink(url, a) || cache.has(url.href)) return;
+  a.dataset.prefetched = "1";
+  load(url.href).catch(noop);
+}
+
+function onPointerOver(e) {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (a) prefetch(a);
+}
+
+function onPop(e) {
+  const y = e.state && typeof e.state.scroll === "number" ? e.state.scroll : 0;
+  go(location.href, { push: false, y });
+}
+
+// --- Запуск -----------------------------------------------------------------
+
+export async function startRouter(init, key) {
+  pageInits[key] = init;
+  cleanup = (await init()) || noop;
+
+  // прокрутку восстанавливаем сами — иначе браузер прыгает при «назад»
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  document.addEventListener("click", onClick);
+  document.addEventListener("pointerover", onPointerOver, { passive: true });
+  document.addEventListener("focusin", onPointerOver);
+  window.addEventListener("popstate", onPop);
+
+  // вторую страницу подтягиваем заранее, чтобы переход был мгновенным
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+  idle(() => {
+    if (!pageInits[key === "home" ? "case" : "home"]) {
+      import(new URL(key === "home" ? "./case-page.js" : "./home.js", import.meta.url).href).catch(noop);
+    }
+  });
+}

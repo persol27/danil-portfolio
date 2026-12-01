@@ -196,12 +196,11 @@ export function initHero3D(hero, canvas) {
   };
 
   let mx = 0, my = 0, tx = 0, ty = 0;
-  if (!reduce && !isMobile) {
-    window.addEventListener("pointermove", (e) => {
-      tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ty = (e.clientY / window.innerHeight - 0.5) * 2;
-    }, { passive: true });
-  }
+  const onMove = (e) => {
+    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  };
+  if (!reduce && !isMobile) window.addEventListener("pointermove", onMove, { passive: true });
 
   const draw = (time) => {
     mx += (tx - mx) * 0.045;
@@ -216,10 +215,12 @@ export function initHero3D(hero, canvas) {
   };
 
   resize();
-  window.addEventListener("resize", () => { resize(); if (reduce) draw(2.4); }, { passive: true });
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
+  const onResize = () => { resize(); if (reduce) draw(2.4); };
+  const onLost = (e) => { e.preventDefault(); fail(); };
+  window.addEventListener("resize", onResize, { passive: true });
+  canvas.addEventListener("webglcontextlost", onLost);
 
-  if (reduce) { draw(2.4); return; }
+  if (reduce) { draw(2.4); return () => { window.removeEventListener("resize", onResize); window.removeEventListener("pointermove", onMove); }; }
 
   let visible = true, raf = 0, last = 0;
   const loop = (now) => {
@@ -229,7 +230,20 @@ export function initHero3D(hero, canvas) {
     raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); };
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }).observe(hero);
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); });
+  io.observe(hero);
   document.addEventListener("visibilitychange", kick);
   kick();
+
+  // Остановка сцены: вызывается при уходе со страницы без перезагрузки
+  return () => {
+    io.disconnect();
+    cancelAnimationFrame(raf);
+    document.removeEventListener("visibilitychange", kick);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onMove);
+    canvas.removeEventListener("webglcontextlost", onLost);
+    const lose = gl.getExtension("WEBGL_lose_context");
+    if (lose) lose.loseContext();
+  };
 }

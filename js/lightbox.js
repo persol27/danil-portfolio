@@ -4,6 +4,8 @@ export function initLightbox(root = document) {
   const SKIP = /emoji|avatar|__icon|cover__/;
   const imgs = [...root.querySelectorAll(".case img")]
     .filter((i) => !i.closest(".cover") && !SKIP.test(i.className));
+  // диалог от прошлой страницы (клиентский переход) убираем, чтобы не копился
+  document.querySelectorAll("dialog.lbox").forEach((d) => d.remove());
   if (!imgs.length || typeof HTMLDialogElement === "undefined") return;
 
   const dlg = document.createElement("dialog");

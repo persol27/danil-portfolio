@@ -6,7 +6,10 @@
 data/projects.js            карточки на главной + шапка страницы проекта
 data/cases/<slug>.js        содержимое кейса (тексты, картинки, порядок блоков)
 js/case-blocks.js           блоки: данные → HTML
-js/case.js                  загрузчик страницы кейса
+js/case.js                  точка входа страницы кейса
+js/case-page.js             сборка страницы кейса (шапка, блоки, лайтбокс)
+js/home.js                  сборка главной (карточки, контакты, 3D)
+js/router.js                переходы между страницами без перезагрузки
 css/case.css                стили блоков
 projects/<slug>/index.html  страница-оболочка (одинаковая у всех проектов)
 assets/projects/<slug>/     cover.webp · img/ · video/

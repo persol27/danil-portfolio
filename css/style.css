@@ -126,10 +126,13 @@ ul { list-style: none; }
 .btn:hover .arr { transform: translate(3px, -3px); }
 
 /* ---------- Шапка ---------- */
+main:focus { outline: none; }
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
   transition: background .3s, border-color .3s;
   border-bottom: 1px solid transparent;
+  /* шапка не мигает при переходе между страницами — у неё своя группа View Transition */
+  view-transition-name: nav;
 }
 .nav.is-scrolled { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-color: var(--line); }
 .nav__in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
@@ -316,7 +319,15 @@ ul { list-style: none; }
   .reveal-on .reveal { opacity: 1; transform: none; }
 }
 
-/* Cross-document View Transitions: обложка карточки перетекает в обложку кейса.
-   Работает в браузерах без поддержки как обычная навигация; при reduced motion — выключено. */
+/* View Transitions: обложка карточки перетекает в обложку кейса.
+   Cross-document — запасной путь без клиентского роутера; обычный режим — js/router.js.
+   При reduced motion всё выключено. */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+::view-transition-old(root) { animation: vt-out .26s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in .36s cubic-bezier(.16, 1, .3, 1) both; }
+::view-transition-group(nav) { animation-duration: .36s; }
+::view-transition-group(*) { animation-duration: .46s; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

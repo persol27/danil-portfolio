@@ -361,7 +361,9 @@ export function renderCover(c) {
 }
 
 // Мобильная кривая пути: рисуется по реальным позициям эмодзи (работает при любой высоте карточек)
-export function initJourneys(root = document) {  root.querySelectorAll(".jsteps").forEach((ol) => {
+export function initJourneys(root = document) {
+  const offs = [];   // снять слушатели, когда страница уходит без перезагрузки
+  root.querySelectorAll(".jsteps").forEach((ol) => {
     const svg = ol.querySelector(".jv"); if (!svg) return;
     const draw = () => {
       const on = getComputedStyle(ol.querySelector(".jstep__emoji") || ol).display !== "none";
@@ -372,19 +374,21 @@ export function initJourneys(root = document) {  root.querySelectorAll(".jsteps"
       svg.firstElementChild.setAttribute("d", curve(pts));
     };
     draw();
-    if ("ResizeObserver" in window) new ResizeObserver(draw).observe(ol);
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(draw); ro.observe(ol); offs.push(() => ro.disconnect()); }
     ol.querySelectorAll("img").forEach((i) => i.addEventListener("load", draw));
     window.addEventListener("resize", draw);
+    offs.push(() => window.removeEventListener("resize", draw));
   });
+  return () => offs.forEach((off) => off());
 }
 
 // Видео в мокапах: без preload и без автозапуска вне экрана — играем только когда блок в кадре
 export function initVideos(root = document) {
   const vids = [...root.querySelectorAll("video[data-autoplay]")];
-  if (!vids.length) return;
+  if (!vids.length) return () => {};
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     vids.forEach((v) => { v.removeAttribute("data-autoplay"); v.controls = true; v.preload = "metadata"; });
-    return;
+    return () => {};
   }
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -394,4 +398,5 @@ export function initVideos(root = document) {
     }
   }, { rootMargin: "200px 0px" });
   vids.forEach((v) => io.observe(v));
+  return () => io.disconnect();
 }
