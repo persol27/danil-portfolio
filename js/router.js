@@ -58,20 +58,36 @@ function syncAttrs(el, from) {
   for (const a of [...from.attributes]) if (el.getAttribute(a.name) !== a.value) el.setAttribute(a.name, a.value);
 }
 
+// Все <link> в шапке держим с абсолютным href: после клиентского перехода адрес
+// документа меняется, и относительный путь начал бы указывать не туда.
+const LINK_SEL = 'link[rel="stylesheet"], link[rel="preload"][as="image"]';
+
+function absoluteLinks() {
+  for (const l of document.querySelectorAll(LINK_SEL)) {
+    const href = l.getAttribute("href");
+    if (href && !/^[a-z][a-z\d+.-]*:/i.test(href) && !href.startsWith("//")) l.setAttribute("href", l.href);
+  }
+}
+
 // Стили добавляем до подмены контента (иначе кейс успеет показаться без case.css),
 // а лишние убираем после (иначе на миг «раздевается» уходящая страница).
 function addStyles(doc, url) {
   const want = new Map();
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) want.set(abs(l.getAttribute("href"), url), l);
   const have = new Set();
-  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) have.add(abs(l.getAttribute("href"), location.href));
-  for (const [href, l] of want) if (!have.has(href)) document.head.append(document.importNode(l, true));
+  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) have.add(l.getAttribute("href"));
+  for (const [href, l] of want) {
+    if (have.has(href)) continue;
+    const node = document.importNode(l, true);
+    node.setAttribute("href", href);
+    document.head.append(node);
+  }
   return want;
 }
 
 function dropStyles(want) {
   for (const l of document.querySelectorAll('link[rel="stylesheet"]')) {
-    if (!want.has(abs(l.getAttribute("href"), location.href))) l.remove();
+    if (!want.has(l.getAttribute("href"))) l.remove();
   }
 }
 
@@ -79,12 +95,13 @@ function syncPreload(doc, url) {
   const pre = doc.querySelector('link[rel="preload"][as="image"]');
   const curPre = document.querySelector('link[rel="preload"][as="image"]');
   const wantHref = pre ? abs(pre.getAttribute("href"), url) : null;
-  const haveHref = curPre ? abs(curPre.getAttribute("href"), location.href) : null;
-  if (wantHref !== haveHref) {
-    if (pre && curPre) curPre.replaceWith(document.importNode(pre, true));
-    else if (pre) document.head.append(document.importNode(pre, true));
-    else if (curPre) curPre.remove();
-  }
+  const haveHref = curPre ? curPre.getAttribute("href") : null;
+  if (wantHref === haveHref) return;
+  const node = pre ? document.importNode(pre, true) : null;
+  if (node) node.setAttribute("href", wantHref);
+  if (node && curPre) curPre.replaceWith(node);
+  else if (node) document.head.append(node);
+  else if (curPre) curPre.remove();
 }
 
 function headKey(el) {
@@ -168,13 +185,22 @@ async function go(url, { push = true, y = 0 } = {}) {
   await warm(doc, url);
   if (my !== token) return;
 
-  if (push) history.replaceState({ ...history.state, scroll: window.scrollY }, "");
-
   const commit = async () => {
+    // адрес меняем до подмены: все относительные пути внутри страницы и в <link>
+    // должны считаться уже от нового URL
+    if (push) {
+      history.replaceState({ ...history.state, scroll: window.scrollY }, "");
+      history.pushState({ scroll: y }, "", url);
+    }
     cleanup();
-    applyDocument(doc, url);
-    cleanup = (await initPage()) || noop;
-    if (push) history.pushState({ scroll: y }, "", url);
+    try {
+      applyDocument(doc, url);
+      cleanup = (await initPage()) || noop;
+    } catch (e) {
+      console.error("Переход не удался, открываю страницу заново:", e);
+      location.assign(url);
+      return;
+    }
     if (y > 0) window.scrollTo(0, y); else scrollToTarget(url);
     // фокус — на новое содержимое, иначе он теряется вместе со старой ссылкой
     const main = document.querySelector("main");
@@ -242,6 +268,7 @@ function onPop(e) {
 
 export async function startRouter(init, key) {
   pageInits[key] = init;
+  absoluteLinks();                 // <link> в шапке — с абсолютным href
   cleanup = (await init()) || noop;
 
   // прокрутку восстанавливаем сами — иначе браузер прыгает при «назад»
