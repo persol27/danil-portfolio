@@ -199,7 +199,8 @@ function scrollToTarget(url) {
 // браузерах, без зависимости от поддержки View Transitions. Анимация видна всегда,
 // поэтому переход ощущается плавным, а не мгновенной подменой кадра.
 const OUT = [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px)" }];
-const IN = [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }];
+// начинаем не с нуля: иначе между исчезновением старой и проявлением новой мелькает пустой фон
+const IN = [{ opacity: .15, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }];
 let fadeOut = null;
 
 function animateMain(el, frames, opts) {
